@@ -82,6 +82,9 @@ public class Monitor.TreeViewModel : GLib.Object {
                 icon = process.icon,
                 name = process.application_name,
                 cpu = (int) process.cpu_percentage,
+                gpu = (int) process.gpu_percentage,
+                gpu_summary = process.gpu_summary,
+                gpu_tooltip = process.gpu_tooltip,
                 memory = process.mem_usage,
                 pid = process.stat.pid,
                 cmd = process.command
@@ -111,6 +114,9 @@ public class Monitor.TreeViewModel : GLib.Object {
 
             var item = (ProcessRowData) store.get_item (pos);
             item.cpu = (int) process.cpu_percentage;
+            item.gpu = (int) process.gpu_percentage;
+            item.gpu_summary = process.gpu_summary;
+            item.gpu_tooltip = process.gpu_tooltip;
             item.memory = process.mem_usage;
             sorter.changed (DIFFERENT);
         }

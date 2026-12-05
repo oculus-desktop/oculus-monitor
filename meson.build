@@ -16,10 +16,6 @@ add_global_arguments('-DGETTEXT_PACKAGE="@0@"'.format(meson.project_name()), lan
 
 vala_flags = ['--vapidir', vapidir]
 
-if get_option('nvidia').enabled()
-    vala_flags += ['--define', 'NVIDIA_SUPPORT']
-endif
-
 add_project_arguments(vala_flags, language: 'vala')
 
 # subprojects should be skipped: https://mesonbuild.com/Release-notes-for-0-58-0.html#skip-subprojects-installation
@@ -33,6 +29,7 @@ app_dependencies = [
     dependency('gee-0.8'),
     dependency('gio-2.0'),
     dependency('gobject-2.0'),
+    dependency('gmodule-2.0'),
     dependency('libgtop-2.0'),
     dependency('libadwaita-1', version: '>=1.0.0'),
     dependency('libsystemd'),
@@ -55,10 +52,7 @@ app_dependencies = [
     meson.get_compiler('c').find_library('pci'),
     meson.get_compiler('vala').find_library('pci', dirs: vapidir),
 
-    # Allow building without nvidia libraries because they're not packaged or does not run
-    # on some distros due to incompatibility with muslc. Also they're not needed on ARM architecture
-    meson.get_compiler('c').find_library('XNVCtrl', required: get_option('nvidia').enabled()),
-    meson.get_compiler('vala').find_library('libxnvctrl', dirs: vapidir, required: get_option('nvidia').enabled()),
+    # NVIDIA GPUs are read through libnvidia-ml, loaded at runtime (src/Resources/GPU/Nvml.vala)
 ]
 
 config_data = configuration_data()

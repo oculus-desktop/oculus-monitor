@@ -20,6 +20,7 @@ public class Monitor.ProcessInfoView : Gtk.Box {
 
             if (_process.uid != Posix.getuid ()) {
                 process_info_cpu_ram.hide ();
+                process_info_gpu.hide ();
                 process_info_io_stats.hide ();
                 process_action_bar.hide ();
             } else {
@@ -29,6 +30,7 @@ public class Monitor.ProcessInfoView : Gtk.Box {
 
                 process_info_cpu_ram.clear_graphs ();
                 process_info_cpu_ram.set_charts_data (_process);
+                process_info_gpu.update (_process);
 
                 // Setting visibility
                 process_info_cpu_ram.visible = true;
@@ -55,6 +57,7 @@ public class Monitor.ProcessInfoView : Gtk.Box {
 
     private ProcessInfoHeader process_info_header;
     private ProcessInfoCPURAM process_info_cpu_ram;
+    private ProcessInfoGPU process_info_gpu;
 
     construct {
         permission_error_label = new Gtk.Label (Utils.NO_DATA);
@@ -73,7 +76,9 @@ public class Monitor.ProcessInfoView : Gtk.Box {
         };
 
         process_info_cpu_ram = new ProcessInfoCPURAM ();
+        process_info_gpu = new ProcessInfoGPU ();
         process_info_cpu_ram.hide ();
+        process_info_gpu.hide ();
 
         process_info_io_stats = new ProcessInfoIOStats ();
 
@@ -108,6 +113,7 @@ public class Monitor.ProcessInfoView : Gtk.Box {
         box.append (process_info_header);
         box.append (separator);
         box.append (process_info_cpu_ram);
+        box.append (process_info_gpu);
         box.append (process_info_io_stats);
         box.append (process_action_bar);
 
@@ -128,6 +134,7 @@ public class Monitor.ProcessInfoView : Gtk.Box {
         if (process != null) {
             process_info_header.update (process);
             process_info_cpu_ram.update (process);
+            process_info_gpu.update (process);
             process_info_io_stats.update (process);
         }
     }

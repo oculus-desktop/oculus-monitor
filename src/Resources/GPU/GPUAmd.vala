@@ -13,6 +13,16 @@ public class Monitor.GPUAmd : IGPU, Object {
 
     public string name { get; set; }
 
+    public string short_name { get; protected set; default = "AMD"; }
+
+    public string pci_address { get; protected set; }
+
+    public bool has_dedicated_memory { get; protected set; default = true; }
+
+    public bool powered_off { get; protected set; default = false; }
+
+    public string state_text { get; protected set; default = ""; }
+
     public int percentage { get; protected set; }
 
     public int memory_percentage { get; protected set; }
@@ -31,6 +41,8 @@ public class Monitor.GPUAmd : IGPU, Object {
 
         sysfs_path = pci_parse_sysfs_path (pci_access, pci_device);
         driver_name = pci_device.get_string_property (Pci.FILL_DRIVER);
+        pci_address = pci_format_address (pci_device);
+        state_text = _("Active");
     }
 
     private void update_temperature () {

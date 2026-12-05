@@ -11,6 +11,7 @@ src/Views/ProcessView/ProcessInfoView/ProcessInfoHeader.vala
 src/Views/ProcessView/ProcessInfoView/ProcessInfoIOStats.vala
 src/Views/ProcessView/ProcessInfoView/ProcessInfoView.vala
 src/Views/ProcessView/ProcessInfoView/ProcessInfoCPURAM.vala
+src/Views/ProcessView/ProcessInfoView/ProcessInfoGPU.vala
 src/Views/ProcessView/ProcessTreeView/ProcessTreeView.vala
 src/Views/ProcessView/ProcessTreeView/ProcessTreeViewNameCell.vala
 src/Views/PreferencesView.vala

@@ -1,9 +1,19 @@
 /*
  * SPDX-License-Identifier: GPL-3.0-or-later
  * SPDX-FileCopyrightText: 2025 elementary, Inc. (https://elementary.io)
+ *                         2025 Oculus Desktop
  */
 
+/**
+ * NVIDIA GPU, read through NVML (see Nvml.vala), which works on Wayland. On laptops with Hybrid graphics the GPU
+ * sleeps when no app uses it. Asking NVML wakes it and keeps it awake, so this class
+ *   - never queries a GPU that is asleep, and
+ *   - queries only briefly (a session is opened and closed each time), and backs off while the GPU is idle,
+ * so that having the monitor open does not cost battery life.
+ */
 public class Monitor.GPUNvidia : IGPU, Object {
+    // While the GPU is awake but nothing uses it, look only every this many refreshes
+    private const int IDLE_BACKOFF = 8;
 
     public Gee.HashMap<string, HwmonTemperature> hwmon_temperatures { get; set; }
 
@@ -13,11 +23,19 @@ public class Monitor.GPUNvidia : IGPU, Object {
 
     public string name { get; set; }
 
+    public string short_name { get; protected set; default = "NVIDIA"; }
+
+    public string pci_address { get; protected set; }
+
+    public bool has_dedicated_memory { get; protected set; default = true; }
+
+    public bool powered_off { get; protected set; default = false; }
+
+    public string state_text { get; protected set; default = ""; }
+
     public int percentage { get; protected set; }
 
     public int memory_percentage { get; protected set; }
-
-    public int fb_percentage { get; protected set; }
 
     public double memory_vram_used { get; protected set; }
 
@@ -27,139 +45,134 @@ public class Monitor.GPUNvidia : IGPU, Object {
 
     protected string sysfs_path { get; set; }
 
-    public int nvidia_temperature = 0;
+    private int idle_ticks = 0;
+    private bool was_idle = false;
+    private uint64 last_sample_time = 0;
 
-    public int nvidia_memory_vram_used = 0;
+    private struct ProcessUse {
+        public double utilization;
+        public uint64 memory_bytes;
+    }
 
-    public int nvidia_memory_vram_total = 0;
-
-    public int nvidia_memory_percentage = 0;
-
-    public int nvidia_fb_percentage = 0;
-
-    public int nvidia_percentage = 0;
-
-    public char * nvidia_used = "";
-
-    public bool nvidia_resources_temperature;
-
-    public bool nvidia_resources_vram_used;
-
-    public bool nvidia_resources_vram_total;
-
-    public bool nvidia_resources_used;
-
-    public X.Display nvidia_display;
+    private GLib.Mutex process_mutex;
+    private Gee.HashMap<int, ProcessUse?> process_uses = new Gee.HashMap<int, ProcessUse?> ();
 
     public GPUNvidia (Pci.Access pci_access, Pci.Dev pci_device) {
         name = pci_parse_name (pci_access, pci_device);
-        name = "nVidia® " + name;
+        name = "NVIDIA® " + name;
 
         sysfs_path = pci_parse_sysfs_path (pci_access, pci_device);
         driver_name = pci_device.get_string_property (Pci.FILL_DRIVER);
+        pci_address = pci_format_address (pci_device);
     }
 
-    construct {
-        nvidia_display = new X.Display ();
-    }
+    /** What the last sample says this process does on the GPU; false when it is not using it. */
+    public bool get_process_use (int pid, out double utilization, out uint64 memory_bytes) {
+        utilization = 0;
+        memory_bytes = 0;
 
-    private void update_nv_resources () {
-#if NVIDIA_SUPPORT
-        nvidia_resources_temperature = NVCtrl.XNVCTRLQueryAttribute (
-            nvidia_display,
-            0,
-            0,
-            NV_CTRL_GPU_CORE_TEMPERATURE,
-            &nvidia_temperature
-            );
+        process_mutex.lock ();
+        var use = process_uses.get (pid);
+        process_mutex.unlock ();
 
-        if (!nvidia_resources_temperature) {
-            debug ("Could not query NV_CTRL_GPU_CORE_TEMPERATURE attribute!\n");
-            return;
+        if (use == null) {
+            return false;
         }
 
-        nvidia_resources_vram_used = NVCtrl.XNVCTRLQueryTargetAttribute (
-            nvidia_display,
-            NV_CTRL_TARGET_TYPE_GPU,
-            0,
-            0,
-            NV_CTRL_USED_DEDICATED_GPU_MEMORY,
-            &nvidia_memory_vram_used
-            );
-
-        if (!nvidia_resources_vram_used) {
-            debug ("Could not query NV_CTRL_USED_DEDICATED_GPU_MEMORY attribute!\n");
-            return;
-        }
-
-        nvidia_resources_vram_total = NVCtrl.XNVCTRLQueryTargetAttribute (
-            nvidia_display,
-            NV_CTRL_TARGET_TYPE_GPU,
-            0,
-            0,
-            NV_CTRL_TOTAL_DEDICATED_GPU_MEMORY,
-            &nvidia_memory_vram_total
-            );
-
-        if (!nvidia_resources_vram_total) {
-            debug ("Could not query NV_CTRL_TOTAL_DEDICATED_GPU_MEMORY attribute!\n");
-            return;
-        }
-
-        nvidia_resources_used = NVCtrl.XNVCTRLQueryTargetStringAttribute (
-            nvidia_display,
-            NV_CTRL_TARGET_TYPE_GPU,
-            0,
-            0,
-            NV_CTRL_STRING_GPU_UTILIZATION,
-            &nvidia_used
-            );
-
-        // var str_used = (string)nvidia_used;
-        nvidia_percentage = int.parse (((string) nvidia_used).split_set ("=,")[1]);
-        nvidia_fb_percentage = int.parse (((string) nvidia_used).split_set ("=,")[3]);
-        debug ("USED_GRAPHICS: %d%\n", nvidia_percentage);
-        debug ("USED_FB_MEMORY: %d%\n", nvidia_fb_percentage);
-#endif
-
-        if (!nvidia_resources_used) {
-            debug ("Could not query NV_CTRL_STRING_GPU_UTILIZATION attribute!\n");
-            return;
-        }
-
+        utilization = use.utilization;
+        memory_bytes = use.memory_bytes;
+        return true;
     }
 
-    private void update_temperature () {
-        temperature = nvidia_temperature;
+    public void update_temperature () {}
+
+    public void update_memory_vram_used () {}
+
+    public void update_memory_vram_total () {}
+
+    public void update_memory_percentage () {
+        memory_percentage = memory_vram_total > 0 ? (int) Math.round ((memory_vram_used / memory_vram_total) * 100) : 0;
     }
 
-    private void update_memory_vram_used () {
-        memory_vram_used = (double) nvidia_memory_vram_used * 1000000.0;
-    }
-
-    private void update_memory_vram_total () {
-        memory_vram_total = (double) nvidia_memory_vram_total * 1000000.0;
-    }
-
-    private void update_memory_percentage () {
-        memory_percentage = (int) (Math.round ((memory_vram_used / memory_vram_total) * 100));
-    }
-
-    private void update_fb_percentage () {
-        fb_percentage = nvidia_fb_percentage;
-    }
-
-    private void update_percentage () {
-        percentage = nvidia_percentage;
-    }
+    public void update_percentage () {}
 
     public void update () {
-        update_nv_resources ();
-        update_temperature ();
-        update_memory_vram_used ();
-        update_memory_vram_total ();
-        update_memory_percentage ();
-        update_percentage ();
+        // Whether the GPU is asleep is read from sysfs, which does not wake it
+        if (get_sysfs_value (sysfs_path + "/power/runtime_status").strip () == "suspended") {
+            powered_off = true;
+            state_text = _("Powered off to save energy");
+            percentage = 0;
+            was_idle = false;
+            clear_process_uses ();
+            return;
+        }
+
+        powered_off = false;
+
+        var library = Nvml.Library.get_default ();
+        if (library == null) {
+            state_text = _("Active, details unavailable");
+            return;
+        }
+
+        // Awake but idle: look rarely, so the monitor does not keep the GPU from going back to sleep
+        if (was_idle && ++idle_ticks % IDLE_BACKOFF != 0) {
+            return;
+        }
+
+        var session = new Nvml.Session (library);
+        if (!session.start (pci_address)) {
+            state_text = _("Active, details unavailable");
+            return;
+        }
+
+        Nvml.Utilization utilization;
+        if (session.get_utilization (out utilization)) {
+            percentage = (int) utilization.gpu;
+        }
+
+        Nvml.Memory memory;
+        if (session.get_memory (out memory)) {
+            memory_vram_used = (double) memory.used;
+            memory_vram_total = (double) memory.total;
+            update_memory_percentage ();
+        }
+
+        uint temp;
+        if (session.get_temperature (out temp)) {
+            temperature = temp;
+        }
+
+        // Per-process numbers for the Processes tab
+        var uses = new Gee.HashMap<int, ProcessUse?> ();
+        foreach (var info in session.get_processes ()) {
+            var use = uses.get ((int) info.pid) ?? ProcessUse ();
+            use.memory_bytes += info.used_gpu_memory;
+            uses.set ((int) info.pid, use);
+        }
+
+        foreach (var sample in session.get_process_samples (last_sample_time)) {
+            var use = uses.get ((int) sample.pid) ?? ProcessUse ();
+            use.utilization = double.max (use.utilization, (double) sample.sm_util);
+            uses.set ((int) sample.pid, use);
+            if (sample.time_stamp > last_sample_time) {
+                last_sample_time = sample.time_stamp;
+            }
+        }
+
+        session.close ();
+
+        process_mutex.lock ();
+        process_uses = uses;
+        process_mutex.unlock ();
+
+        was_idle = percentage == 0 && uses.size == 0;
+        state_text = uses.size > 0 || percentage > 0 ? _("In use by apps") : _("On, ready for apps");
     }
 
+    private void clear_process_uses () {
+        process_mutex.lock ();
+        process_uses.clear ();
+        process_mutex.unlock ();
+    }
 }

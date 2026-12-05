@@ -20,6 +20,11 @@ public class Monitor.ProcessTreeView : Granite.Bin {
         cpu_item_factory.bind.connect (bind_cpu_item);
         cpu_item_factory.unbind.connect ((obj) => unbind_label_item (obj, "cpu"));
 
+        var gpu_item_factory = new Gtk.SignalListItemFactory ();
+        gpu_item_factory.setup.connect (setup_label_item);
+        gpu_item_factory.bind.connect (bind_gpu_item);
+        gpu_item_factory.unbind.connect (unbind_gpu_item);
+
         var memory_item_factory = new Gtk.SignalListItemFactory ();
         memory_item_factory.setup.connect (setup_label_item);
         memory_item_factory.bind.connect (bind_memory_item);
@@ -39,6 +44,10 @@ public class Monitor.ProcessTreeView : Granite.Bin {
             sorter = model.num_sorter ("cpu")
         };
 
+        var gpu_column = new Gtk.ColumnViewColumn (_("GPU"), gpu_item_factory) {
+            sorter = model.num_sorter ("gpu")
+        };
+
         var mem_column = new Gtk.ColumnViewColumn (_("Memory"), memory_item_factory) {
             sorter = model.num_sorter ("memory")
         };
@@ -52,6 +61,7 @@ public class Monitor.ProcessTreeView : Granite.Bin {
         };
         column_view.append_column (name_column);
         column_view.append_column (cpu_column);
+        column_view.append_column (gpu_column);
         column_view.append_column (mem_column);
         column_view.append_column (pid_column);
 
@@ -96,6 +106,27 @@ public class Monitor.ProcessTreeView : Granite.Bin {
             to_val.set_string ("%.0f%%".printf (percentage));
             return true;
         }));
+    }
+
+    // Shows "42% NVIDIA" for the busiest GPU the process uses; the tooltip lists every GPU it uses
+    private void bind_gpu_item (Object object) {
+        var cell = (Gtk.ColumnViewCell) object;
+        var label = (Gtk.Label) cell.child;
+        var item = (ProcessRowData) cell.item;
+
+        item.bindings.set ("gpu", item.bind_property ("gpu_summary", label, "label", SYNC_CREATE));
+        item.bindings.set ("gpu-tooltip", item.bind_property ("gpu_tooltip", label, "tooltip-text", SYNC_CREATE));
+    }
+
+    private void unbind_gpu_item (Object object) {
+        var cell = (Gtk.ColumnViewCell) object;
+        var item = (ProcessRowData) cell.item;
+        item.bindings["gpu"].unbind ();
+        item.bindings["gpu-tooltip"].unbind ();
+
+        var label = (Gtk.Label) cell.child;
+        label.label = "";
+        label.tooltip_text = null;
     }
 
     private void bind_memory_item (Object object) {

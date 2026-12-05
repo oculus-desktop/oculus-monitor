@@ -40,13 +40,9 @@ public class Monitor.SystemView : Gtk.Box {
         wrapper.append (storage_view);
 
         foreach (IGPU gpu in resources.gpu_list) {
-            if (gpu is GPUIntel || gpu is GPUNvidia) {
-                wrapper.append (build_no_support_label (gpu.name));
-            } else {
-                var gpu_view = new SystemGPUView (gpu);
-                gpu_views.append (gpu_view);
-                wrapper.append (gpu_view);
-            }
+            var gpu_view = new SystemGPUView (gpu);
+            gpu_views.append (gpu_view);
+            wrapper.append (gpu_view);
         }
 
         append (scrolled_window);
@@ -58,15 +54,5 @@ public class Monitor.SystemView : Gtk.Box {
         network_view.update ();
         storage_view.update ();
         gpu_views.foreach ((gpu_view) => gpu_view.update ());
-    }
-
-    private Granite.HeaderLabel build_no_support_label (string gpu_name) {
-        string notification_text = _("The %s GPU was detected, but is not yet supported.").printf (gpu_name);
-        return new Granite.HeaderLabel (notification_text) {
-            margin_top = 12,
-            margin_end = 12,
-            margin_bottom = 12,
-            margin_start = 12
-        };
     }
 }

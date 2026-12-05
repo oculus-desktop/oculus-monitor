@@ -22,6 +22,7 @@ public class Monitor.Resources : Object {
         storage = new Storage ();
 
         detect_gpu_pci_devices ();
+        GPURegistry.gpus = gpu_list;
 
         cpu.temperatures = hwmon_path_parser.cpu_paths_parser.temperatures;
 

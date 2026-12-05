@@ -58,6 +58,13 @@ public class Monitor.Process : GLib.Object {
      */
     public double cpu_percentage { get; private set; }
 
+    // GPUs this process uses (empty when none, or when the process belongs to another user)
+    public Gee.ArrayList<ProcessGpuUsage> gpu_usages { get; private set; default = new Gee.ArrayList<ProcessGpuUsage> (); }
+    public double gpu_percentage { get; private set; }
+    public string gpu_summary { get; private set; default = ""; }
+    public string gpu_tooltip { get; private set; default = ""; }
+    private ProcessGpuTracker gpu_tracker = new ProcessGpuTracker ();
+
     private uint64 cpu_last_used;
 
     // Memory usage of the process, measured in KiB.
@@ -113,8 +120,31 @@ public class Monitor.Process : GLib.Object {
             parse_io ();
             parse_statm ();
             get_open_files ();
+            update_gpu ();
         }
         return exists;
+    }
+
+    private void update_gpu () {
+        gpu_usages = gpu_tracker.collect (stat.pid);
+
+        ProcessGpuUsage? busiest = null;
+        var tooltip = new StringBuilder ();
+        foreach (var usage in gpu_usages) {
+            if (busiest == null || usage.utilization > busiest.utilization) {
+                busiest = usage;
+            }
+
+            if (tooltip.len > 0) {
+                tooltip.append_c ('\n');
+            }
+
+            tooltip.append ("%s: %.0f%%, %s".printf (usage.gpu_name, usage.utilization, format_size (usage.memory_bytes, IEC_UNITS)));
+        }
+
+        gpu_percentage = busiest != null ? busiest.utilization : 0;
+        gpu_summary = busiest != null ? "%.0f%% %s".printf (busiest.utilization, busiest.gpu_name) : "";
+        gpu_tooltip = tooltip.str;
     }
 
     // Kills the process

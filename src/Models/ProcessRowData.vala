@@ -8,6 +8,9 @@ public class Monitor.ProcessRowData : GLib.Object {
     public Icon icon { get; set; }
     public string name { get; set; }
     public int cpu { get; set; }
+    public int gpu { get; set; }
+    public string gpu_summary { get; set; default = ""; }
+    public string gpu_tooltip { get; set; default = ""; }
     public uint64 memory { get; set; }
     public int pid { get; set; }
     public string cmd { get; set; }

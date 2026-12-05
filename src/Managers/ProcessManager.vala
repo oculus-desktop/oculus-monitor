@@ -123,12 +123,14 @@ namespace Monitor {
             var remove_me = new Gee.HashSet<int> ();
 
             /* go through each process and update it, removing the old ones */
+            GPURegistry.begin_cycle ();
             foreach (var process in process_list.values) {
                 if (!process.update (cpu_data.total, cpu_last_total)) {
                     /* process doesn't exist any more, flag it for removal! */
                     remove_me.add (process.stat.pid);
                 }
             }
+            GPURegistry.end_cycle ();
 
             /* remove everything from flags */
             foreach (var pid in remove_me) {

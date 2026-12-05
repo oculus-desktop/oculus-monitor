@@ -29,6 +29,7 @@ source_app_files = [
     # Widgets related only to ProcessInfoView
     'Views/ProcessView/ProcessInfoView/ProcessInfoHeader.vala',
     'Views/ProcessView/ProcessInfoView/ProcessInfoCPURAM.vala',
+    'Views/ProcessView/ProcessInfoView/ProcessInfoGPU.vala',
     'Views/ProcessView/ProcessInfoView/ProcessInfoIOStats.vala',
     'Views/ProcessView/ProcessInfoView/OpenFilesTreeView.vala',
 
@@ -77,6 +78,9 @@ source_app_files = [
     'Resources/GPU/GPUAmd.vala',
     'Resources/GPU/GPUNvidia.vala',
     'Resources/GPU/GPUIntel.vala',
+    'Resources/GPU/GPURegistry.vala',
+    'Resources/GPU/Nvml.vala',
+    'Resources/GPU/ProcessGpu.vala',
 
     'Resources/Hwmon/HwmonPathsParser.vala',
     'Resources/Hwmon/IHwmonPathsParserInterface.vala',

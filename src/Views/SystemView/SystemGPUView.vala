@@ -61,7 +61,7 @@ public class Monitor.SystemGPUView : Monitor.WidgetResource {
         gpu = _gpu;
 
         title = _("Graphics");
-        description = gpu.name;
+        description = "%s · %s".printf (gpu.name, gpu.driver_description (gpu.driver_name));
 
         gpu_chart = new Chart (1);
         gpu_chart.set_serie_color (0, Utils.Colors.get_rgba_color (Utils.Colors.LIME_500));
@@ -84,8 +84,20 @@ public class Monitor.SystemGPUView : Monitor.WidgetResource {
     }
 
     public void update () {
-        main_metric_value = (("%d%%").printf (gpu.percentage));
+        // A sleeping GPU is not asked anything (that would wake it), so say so instead of showing 0%
+        main_metric_value = gpu.powered_off ? _("Off") : (("%d%%").printf (gpu.percentage));
+        description = "%s · %s · %s".printf (gpu.name, gpu.driver_description (gpu.driver_name), gpu.state_text);
         gpu_chart.update (0, gpu.percentage);
+
+        // Integrated graphics use system memory, there is no VRAM to show
+        gpu_vram_percentage_label.visible = gpu.has_dedicated_memory;
+        gpu_vram_percentage_chart.visible = gpu.has_dedicated_memory;
+        if (!gpu.has_dedicated_memory) {
+            gpu_temperature_chart.update (0, gpu.temperature);
+            gpu_temperature_label.visible = gpu.temperature > 0;
+            gpu_temperature_chart.visible = gpu.temperature > 0;
+            return;
+        }
 
         gpu_vram_percentage_chart.update (0, gpu.memory_percentage);
         gpu_temperature_chart.update (0, gpu.temperature);
