@@ -203,10 +203,9 @@
             foreach (var vol in disk.get_volumes ()) {
                 foreach (var mp in vol.mount_points) {
                     Posix.Stat mp_stat;
-                    if (have_stat && Posix.stat (mp, out mp_stat) == 0) {
-                        if (mp_stat.st_dev == backing_stat.st_dev) {
-                            return disk;
-                        }
+                    bool mp_ok = Posix.stat (mp, out mp_stat) == 0;
+                    if (have_stat && mp_ok && mp_stat.st_dev == backing_stat.st_dev) {
+                        return disk;
                     }
 
                     // Fallback when the backing file is not readable by this user: longest mount path prefix.
