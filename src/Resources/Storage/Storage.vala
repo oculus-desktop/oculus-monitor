@@ -23,6 +23,9 @@
 
     private Gee.HashMap<string, Volume?> logical_volumes = new Gee.HashMap<string, Volume?> ();
 
+    // Oculus Desktop: volumes (e.g. the LUKS home) that live inside a file on another disk.
+    private Gee.ArrayList<Volume> loop_volumes = new Gee.ArrayList<Volume> ();
+
     StorageParser storage_parser = new StorageParser ();
 
 
@@ -40,6 +43,7 @@
 
             init_drives ();
             init_volumes ();
+            attribute_loop_volumes ();
 
         } catch (Error e) {
             warning (e.message);
@@ -107,6 +111,7 @@
                     var block_fs = udisks_obj.get_filesystem ();
                     if (block_fs != null && block_fs.mount_points[0] != null) {
                         current_volume.mount_point = block_fs.mount_points[0];
+                        current_volume.mount_points = block_fs.mount_points;
                         Posix.statvfs buf;
                         Posix.statvfs_exec (block_fs.mount_points[0], out buf);
                         current_volume.free = (uint64) buf.f_bfree * (uint64) buf.f_bsize;
@@ -150,6 +155,8 @@
                                 var affiliated_disk = disks.get ("/dev/" + affiliated_disk_device);
                                 if (affiliated_disk != null) {
                                     affiliated_disk.free = affiliated_disk.free + current_volume.free;
+                                } else if (current_volume.slaves[0].has_prefix ("loop")) {
+                                    loop_volumes.add (current_volume);
                                 }
                             }
                         }
@@ -160,6 +167,57 @@
         });
     }
 
+
+    /*
+     * Oculus Desktop: on the bootc image the home volume is a LUKS volume inside a loop-mounted file
+     * stored on the system disk. That file is fully allocated, so the host disk looked ~85% full on a
+     * clean install. Count the free space of such a volume towards the disk that hosts its backing file.
+     * Removal condition: upstream handles loop-backed volumes, or the image stops using a loop home.
+     */
+    private void attribute_loop_volumes () {
+        foreach (var vol in loop_volumes) {
+            var host = find_loop_host (vol.slaves[0]);
+            if (host != null) {
+                debug ("Counting free space of %s towards %s", vol.device, host.device);
+                host.free = host.free + vol.free;
+            }
+        }
+    }
+
+    private Disk? find_loop_host (string loop_name) {
+        string backing;
+        try {
+            FileUtils.get_contents (Path.build_filename ("/sys/block", loop_name, "loop", "backing_file"), out backing);
+        } catch (Error e) {
+            debug ("No backing file for %s: %s", loop_name, e.message);
+            return null;
+        }
+        backing = backing.strip ();
+
+        Posix.Stat backing_stat;
+        bool have_stat = Posix.stat (backing, out backing_stat) == 0;
+
+        Disk? best = null;
+        int best_prefix = -1;
+        foreach (var disk in disks.values) {
+            foreach (var vol in disk.get_volumes ()) {
+                foreach (var mp in vol.mount_points) {
+                    Posix.Stat mp_stat;
+                    if (have_stat && Posix.stat (mp, out mp_stat) == 0 && mp_stat.st_dev == backing_stat.st_dev) {
+                        return disk;
+                    }
+
+                    // Fallback when the backing file is not readable by this user: longest mount path prefix.
+                    if (backing.has_prefix (mp) && mp.length > best_prefix) {
+                        best = disk;
+                        best_prefix = mp.length;
+                    }
+                }
+            }
+        }
+
+        return best;
+    }
 
     public Disk? get_drive (string did) {
         if (disks.has_key (did)) {

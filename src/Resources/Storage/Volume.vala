@@ -9,6 +9,7 @@ public class Monitor.Volume : Object {
     public string type;
     public string uuid;
     public string mount_point;
+    public string[] mount_points = {};
     public uint64 size;
     public uint64 free;
     public uint64 offset;
