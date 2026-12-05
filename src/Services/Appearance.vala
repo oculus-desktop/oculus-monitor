@@ -8,7 +8,7 @@ public class Monitor.Appearance : Object {
 
     public static void set_prefered_style () {
         provider = new Gtk.CssProvider ();
-        provider.load_from_resource ("/io/elementary/monitor/application.css");
+        provider.load_from_resource ("/com/oculusdesktop/monitor/application.css");
 
         Gtk.StyleContext.add_provider_for_display (Gdk.Display.get_default (), provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION);
 

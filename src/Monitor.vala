@@ -22,7 +22,7 @@ namespace Monitor {
         // constructor replacement, flags added
         public MonitorApp (bool status_indicator) {
             Object (
-                application_id: "io.elementary.monitor",
+                application_id: "com.oculusdesktop.monitor",
                 flags : ApplicationFlags.FLAGS_NONE
                 );
             status_background = status_indicator;

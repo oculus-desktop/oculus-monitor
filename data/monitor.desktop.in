@@ -7,8 +7,8 @@ Comment=Manage processes and monitor resource usage of the system
 Categories=System;Utility;
 Keywords=System monitor;System usage;Task manager;
 
-Icon=io.elementary.monitor
-Exec=io.elementary.monitor %U
+Icon=com.oculusdesktop.monitor
+Exec=com.oculusdesktop.monitor %U
 SingleMainWindow=true
 StartupNotify=true
 Terminal=false

@@ -1,5 +1,5 @@
 <p align="center">
-    <img align="left" width="64" height="64" src="data/icons/64/io.elementary.monitor.svg">
+    <img align="left" width="64" height="64" src="data/icons/64/com.oculusdesktop.monitor.svg">
     <h1 class="rich-diff-level-zero">Monitor</h1>
 </p>
 
@@ -63,5 +63,5 @@ If you plan to install WITHOUT the Wingpanel extension, you can remove `libwingp
 ### Debug logging
 
 ```bash
-G_MESSAGES_DEBUG=all GTK_DEBUG=interactive io.elementary.monitor
+G_MESSAGES_DEBUG=all GTK_DEBUG=interactive com.oculusdesktop.monitor
 ```

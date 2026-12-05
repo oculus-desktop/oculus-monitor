@@ -3,7 +3,7 @@
  * SPDX-FileCopyrightText: 2025 elementary, Inc. (https://elementary.io)
  */
 
-[DBus (name = "io.elementary.monitor")]
+[DBus (name = "com.oculusdesktop.monitor")]
 public interface Monitor.DBusClientInterface : Object {
     public abstract void quit_monitor () throws Error;
     public abstract void show_monitor () throws Error;
@@ -36,13 +36,13 @@ public class Monitor.DBusClient : Object {
         try {
             interface = Bus.get_proxy_sync (
                 BusType.SESSION,
-                "io.elementary.monitor",
-                "/io/elementary/monitor"
+                "com.oculusdesktop.monitor",
+                "/com/oculusdesktop/monitor"
                 );
 
             Bus.watch_name (
                 BusType.SESSION,
-                "io.elementary.monitor",
+                "com.oculusdesktop.monitor",
                 BusNameWatcherFlags.NONE,
                 () => monitor_appeared (),
                 () => monitor_vanished ()

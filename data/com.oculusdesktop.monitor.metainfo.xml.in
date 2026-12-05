@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Copyright 2021 Stanisław <@ststdc> -->
 <component type="desktop-application">
-  <id>io.elementary.monitor</id>
-  <launchable type="desktop-id">io.elementary.monitor.desktop</launchable>
-  <translation type="gettext">io.elementary.monitor</translation>
+  <id>com.oculusdesktop.monitor</id>
+  <launchable type="desktop-id">com.oculusdesktop.monitor.desktop</launchable>
+  <translation type="gettext">com.oculusdesktop.monitor</translation>
   <metadata_license>CC0</metadata_license>
   <project_license>GPL-3.0+</project_license>
   <name>Monitor</name>
@@ -34,6 +34,11 @@
   <content_rating type="oars-1.1" />
 
     <releases>
+    <release version="27.0" date="2026-12-05" urgency="medium">
+      <description>
+        <p>Part of Oculus Desktop 27.0.</p>
+      </description>
+    </release>
     <release version="8.0.1" date="2025-11-26">
       <description>
         <p>Other Improvements:</p>

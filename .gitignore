@@ -9,7 +9,7 @@ obj-*-linux-gnu
 *.debhelper.log
 *.substvars
 *.debhelper
-debian/io.elementary.monitor
+debian/com.oculusdesktop.monitor
 debian/files
 # subprojects/*/
 .flatpak-builder
