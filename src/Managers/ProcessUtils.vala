@@ -59,6 +59,19 @@ public class Monitor.ProcessUtils {
         }
     }
 
+    // The text of a small file as it is, unlike read_file which reads cmdline
+    public static string ? read_raw_file (string path) {
+        string contents;
+        try {
+            if (FileUtils.get_contents (path, out contents)) {
+                return contents;
+            }
+        } catch (FileError e) {
+            // the process is gone
+        }
+        return null;
+    }
+
     public static Icon ? get_default_icon () {
         try {
             return Icon.new_for_string ("application-x-executable");

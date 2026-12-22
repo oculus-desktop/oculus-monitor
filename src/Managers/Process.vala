@@ -49,6 +49,9 @@ public class Monitor.Process : GLib.Object {
 
     public Gee.HashSet<string> open_files_paths;
 
+    // The group of the process list this process is in, from its cgroup
+    public ProcessGroupInfo group_info { get; private set; }
+
     public Gee.HashSet<int> children = new Gee.HashSet<int> ();
 
     /**
@@ -106,6 +109,7 @@ public class Monitor.Process : GLib.Object {
         }
 
         exists = parse_stat () && read_cmdline ();
+        read_group ();
         get_children_pids ();
         get_usage (0, 1);
     }
@@ -117,12 +121,23 @@ public class Monitor.Process : GLib.Object {
         exists = parse_stat ();
         if (exists) {
             get_usage (cpu_total, cpu_last_total);
+            read_group ();
             parse_io ();
             parse_statm ();
             get_open_files ();
             update_gpu ();
         }
         return exists;
+    }
+
+    // A process can be moved to another cgroup after it starts, so this is read on every update
+    private void read_group () {
+        var contents = ProcessUtils.read_raw_file ("/proc/%d/cgroup".printf (stat.pid));
+        if (contents != null) {
+            group_info = ProcessGroupInfo.parse (contents);
+        } else if (group_info == null) {
+            group_info = ProcessGroupInfo.parse ("");
+        }
     }
 
     private void update_gpu () {

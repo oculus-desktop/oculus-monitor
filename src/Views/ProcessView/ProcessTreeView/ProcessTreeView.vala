@@ -14,6 +14,7 @@ public class Monitor.ProcessTreeView : Granite.Bin {
         var name_item_factory = new Gtk.SignalListItemFactory ();
         name_item_factory.setup.connect (setup_name_item);
         name_item_factory.bind.connect (bind_name_item);
+        name_item_factory.unbind.connect (unbind_name_item);
 
         var cpu_item_factory = new Gtk.SignalListItemFactory ();
         cpu_item_factory.setup.connect (setup_label_item);
@@ -66,6 +67,7 @@ public class Monitor.ProcessTreeView : Granite.Bin {
         column_view.append_column (pid_column);
 
         model.sorter = column_view.sorter;
+        column_view.sort_by_column (name_column, Gtk.SortType.ASCENDING);
 
         var scrolled_window = new Gtk.ScrolledWindow () {
             child = column_view
@@ -80,10 +82,19 @@ public class Monitor.ProcessTreeView : Granite.Bin {
     }
 
     private void bind_name_item (Object object) {
-        var item = (Gtk.ListItem) object;
-        var process_row_data = (ProcessRowData) item.item;
+        var item = (Gtk.ColumnViewCell) object;
         var cell = (ProcessTreeViewNameCell) item.child;
-        cell.bind (process_row_data);
+        cell.bind ((Gtk.TreeListRow) item.item);
+    }
+
+    private void unbind_name_item (Object object) {
+        var item = (Gtk.ColumnViewCell) object;
+        ((ProcessTreeViewNameCell) item.child).unbind ();
+    }
+
+    // The rows of the model are tree list rows around the data of a process or of a group
+    private ProcessRowData row_data (Gtk.ColumnViewCell cell) {
+        return (ProcessRowData) ((Gtk.TreeListRow) cell.item).item;
     }
 
     private void setup_label_item (Object object) {
@@ -99,7 +110,7 @@ public class Monitor.ProcessTreeView : Granite.Bin {
     private void bind_cpu_item (Object object) {
         var cell = (Gtk.ColumnViewCell) object;
         var label = (Gtk.Label) cell.child;
-        var item = (ProcessRowData) cell.item;
+        var item = row_data (cell);
 
         item.bindings.set ("cpu", item.bind_property ("cpu", label, "label", SYNC_CREATE, (_, from_val, ref to_val) => {
             int percentage = from_val.get_int ();
@@ -112,7 +123,7 @@ public class Monitor.ProcessTreeView : Granite.Bin {
     private void bind_gpu_item (Object object) {
         var cell = (Gtk.ColumnViewCell) object;
         var label = (Gtk.Label) cell.child;
-        var item = (ProcessRowData) cell.item;
+        var item = row_data (cell);
 
         item.bindings.set ("gpu", item.bind_property ("gpu_summary", label, "label", SYNC_CREATE));
         item.bindings.set ("gpu-tooltip", item.bind_property ("gpu_tooltip", label, "tooltip-text", SYNC_CREATE));
@@ -120,7 +131,7 @@ public class Monitor.ProcessTreeView : Granite.Bin {
 
     private void unbind_gpu_item (Object object) {
         var cell = (Gtk.ColumnViewCell) object;
-        var item = (ProcessRowData) cell.item;
+        var item = row_data (cell);
         item.bindings["gpu"].unbind ();
         item.bindings["gpu-tooltip"].unbind ();
 
@@ -132,7 +143,7 @@ public class Monitor.ProcessTreeView : Granite.Bin {
     private void bind_memory_item (Object object) {
         var cell = (Gtk.ColumnViewCell) object;
         var label = (Gtk.Label) cell.child;
-        var item = (ProcessRowData) cell.item;
+        var item = row_data (cell);
 
         item.bindings.set ("memory", item.bind_property ("memory", label, "label", SYNC_CREATE, (_, from_val, ref to_val) => {
             to_val.set_string (format_size (from_val.get_uint64 () * 1024, IEC_UNITS));
@@ -143,10 +154,10 @@ public class Monitor.ProcessTreeView : Granite.Bin {
     private void bind_pid_item (Object object) {
         var cell = (Gtk.ColumnViewCell) object;
         var label = (Gtk.Label) cell.child;
-        var item = (ProcessRowData) cell.item;
+        var item = row_data (cell);
 
         item.bindings.set ("pid", item.bind_property ("pid", label, "label", SYNC_CREATE, (_, from_val, ref to_val) => {
-            to_val.set_string ("%d".printf (from_val.get_int ()));
+            to_val.set_string (item.is_group ? Utils.NO_DATA : "%d".printf (from_val.get_int ()));
             return true;
         }));
     }
@@ -154,7 +165,7 @@ public class Monitor.ProcessTreeView : Granite.Bin {
     private void unbind_label_item (Object object, string key) {
         var cell = (Gtk.ColumnViewCell) object;
 
-        var item = (ProcessRowData) cell.item;
+        var item = row_data (cell);
         item.bindings[key].unbind ();
 
         var label = (Gtk.Label) cell.child;

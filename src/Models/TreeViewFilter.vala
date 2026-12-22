@@ -3,39 +3,59 @@
  * SPDX-FileCopyrightText: 2026 elementary, Inc. (https://elementary.io)
  */
 
+/**
+ * The search of the process list. A process matches by name, command or pid, and so does every process of a group
+ * whose name matches; a group stays while it or any of its processes match.
+ */
 public class Monitor.TreeViewFilter : GLib.Object {
-    public string needle { get; set; }
-    public Gtk.FilterListModel model_out;
-
-    public TreeViewFilter (GLib.ListModel? model) {
-        var name_filter = build_str_filter ("name");
-        var cmd_filter = build_str_filter ("cmd");
-
-        // since the pid property is an int, we need to use a custom filter to convert it to a string
-        var pid_filter = new Gtk.CustomFilter ((obj) => {
-            var item = (ProcessRowData) obj;
-            bool pid_found = item.pid.to_string ().contains (needle.casefold ());
-            return pid_found;
-        });
-
-        var any_filter = new Gtk.AnyFilter ();
-        any_filter.append (name_filter);
-        any_filter.append (cmd_filter);
-        any_filter.append (pid_filter);
-
-        model_out = new Gtk.FilterListModel (model, any_filter);
-
-        bind_property ("needle", name_filter, "search", SYNC_CREATE);
-        bind_property ("needle", cmd_filter, "search", SYNC_CREATE);
+    private string _needle = "";
+    public string needle {
+        get {
+            return _needle;
+        }
+        set {
+            _needle = value ?? "";
+            filter.changed (DIFFERENT);
+        }
     }
 
-    private Gtk.StringFilter build_str_filter (string column_name) {
-        var expression = new Gtk.PropertyExpression (typeof (ProcessRowData), null, column_name);
-        return new Gtk.StringFilter (expression) {
-            ignore_case = true,
-            match_mode = SUBSTRING,
-            search = needle
-        };
+    public Gtk.CustomFilter filter { get; private set; }
+
+    construct {
+        filter = new Gtk.CustomFilter ((obj) => matches ((ProcessRowData) obj));
     }
 
+    /* Wraps a list of rows so that only the matching ones are left */
+    public Gtk.FilterListModel apply (GLib.ListModel model) {
+        return new Gtk.FilterListModel (model, filter);
+    }
+
+    public bool matches (ProcessRowData row) {
+        if (_needle == "") {
+            return true;
+        }
+
+        if (row.is_group) {
+            if (contains (row.name)) {
+                return true;
+            }
+            var store = row.children_store;
+            for (uint i = 0; store != null && i < store.get_n_items (); i++) {
+                if (matches_process ((ProcessRowData) store.get_item (i))) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        return matches_process (row) || contains (row.group_name);
+    }
+
+    private bool matches_process (ProcessRowData row) {
+        return contains (row.name) || contains (row.cmd) || row.pid.to_string ().contains (_needle);
+    }
+
+    private bool contains (string? text) {
+        return text != null && text.casefold ().contains (_needle.casefold ());
+    }
 }

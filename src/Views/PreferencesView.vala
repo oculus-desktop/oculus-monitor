@@ -46,6 +46,28 @@ public class Monitor.PreferencesView : Granite.Bin {
             MonitorApp.settings.set_int ("update-time", (int) update_freq_adjustment.get_value ());
         });
 
+        var unit_label = new Gtk.Label (_("Temperature unit")) {
+            halign = START,
+            hexpand = true
+        };
+
+        var unit_dropdown = new Gtk.DropDown.from_strings ({ _("Celsius"), _("Fahrenheit") }) {
+            selected = Utils.Temperature.is_fahrenheit (MonitorApp.settings) ? 1 : 0
+        };
+        unit_label.mnemonic_widget = unit_dropdown;
+        unit_dropdown.notify["selected"].connect (() => {
+            MonitorApp.settings.set_string (Utils.Temperature.KEY, unit_dropdown.selected == 1 ? "fahrenheit" : "celsius");
+        });
+
+        var unit_box = new Gtk.Box (HORIZONTAL, 12) {
+            margin_start = 12,
+            margin_end = 12,
+            margin_top = 6,
+            margin_bottom = 6
+        };
+        unit_box.append (unit_label);
+        unit_box.append (unit_dropdown);
+
         var background_switch = new Granite.SwitchModelButton (_("Start in background"));
 
         var enable_smooth_lines_switch = new Granite.SwitchModelButton (_("Draw smooth lines on CPU chart")) {
@@ -133,6 +155,7 @@ public class Monitor.PreferencesView : Granite.Bin {
             margin_bottom = 6
         };
         box.append (update_freq_box);
+        box.append (unit_box);
         box.append (enable_smooth_lines_switch);
         box.append (background_switch);
         box.append (indicator_switch);

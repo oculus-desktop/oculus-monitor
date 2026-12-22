@@ -8,11 +8,48 @@
  * Intel and AMD report GPU use per process through DRM fdinfo in /proc; NVIDIA through NVML (see GPUNvidia).
  */
 public class Monitor.GPURegistry : Object {
-    public static Gee.ArrayList<IGPU> gpus = new Gee.ArrayList<IGPU> ();
+    /* Static initializers of a class only run when the class is first instantiated or its type referenced. Everything
+     * here is used through static methods before then, so the collections are made when first asked for. */
+    private static Gee.ArrayList<IGPU>? _gpus;
+    public static Gee.ArrayList<IGPU> gpus {
+        get {
+            mutex.lock ();
+            if (_gpus == null) {
+                _gpus = new Gee.ArrayList<IGPU> ();
+            }
+            unowned Gee.ArrayList<IGPU> list = _gpus;
+            mutex.unlock ();
+            return list;
+        }
+        set {
+            mutex.lock ();
+            _gpus = value;
+            mutex.unlock ();
+        }
+    }
 
     private static GLib.Mutex mutex;
-    private static Gee.HashMap<string, double?> cycle_totals = new Gee.HashMap<string, double?> ();
-    private static Gee.HashMap<string, double?> published_totals = new Gee.HashMap<string, double?> ();
+    private static Gee.HashMap<string, double?>? _cycle_totals;
+    private static Gee.HashMap<string, double?>? _published_totals;
+
+    // Call with the mutex held
+    private static Gee.HashMap<string, double?> cycle_totals {
+        get {
+            if (_cycle_totals == null) {
+                _cycle_totals = new Gee.HashMap<string, double?> ();
+            }
+            return _cycle_totals;
+        }
+    }
+
+    private static Gee.HashMap<string, double?> published_totals {
+        get {
+            if (_published_totals == null) {
+                _published_totals = new Gee.HashMap<string, double?> ();
+            }
+            return _published_totals;
+        }
+    }
 
     public static IGPU? find (string pci_address) {
         foreach (var gpu in gpus) {

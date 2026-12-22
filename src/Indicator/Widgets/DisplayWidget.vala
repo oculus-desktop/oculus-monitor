@@ -137,8 +137,8 @@ public class Monitor.Widgets.DisplayWidget : Gtk.Box {
             cpu_frequency.set_double (sysres.cpu_frequency);
             cpu_frequency_widget.update_label (cpu_frequency);
 
-            var cpu_temperature = Value (typeof (int));
-            cpu_temperature.set_int ((int) Math.round (sysres.cpu_temperature));
+            var cpu_temperature = Value (typeof (double));
+            cpu_temperature.set_double (sysres.cpu_temperature);
             cpu_temperature_widget.update_label (cpu_temperature);
 
             var memory_percentage = Value (typeof (uint));
@@ -153,8 +153,8 @@ public class Monitor.Widgets.DisplayWidget : Gtk.Box {
             gpu_memory_percentage.set_uint (sysres.gpu_memory_percentage);
             gpu_memory_widget.update_label (gpu_memory_percentage);
 
-            var gpu_temperature = Value (typeof (int));
-            gpu_temperature.set_int ((int) Math.round (sysres.gpu_temperature));
+            var gpu_temperature = Value (typeof (double));
+            gpu_temperature.set_double (sysres.gpu_temperature);
             gpu_temperature_widget.update_label (gpu_temperature);
 
             var network_up = Value (typeof (uint64));

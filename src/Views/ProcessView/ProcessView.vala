@@ -17,6 +17,7 @@ public class Monitor.ProcessView : Granite.Bin {
 
         process_tree_view = new ProcessTreeView (treeview_model);
         treeview_model.process_selected.connect ((process) => on_process_selected (process));
+        treeview_model.group_selected.connect (on_group_selected);
 
         process_info_view = new ProcessInfoView () {
             // This might be useless since first process is selected
@@ -128,6 +129,13 @@ public class Monitor.ProcessView : Granite.Bin {
 
         end_action.set_enabled (process.uid == Posix.getuid ());
         kill_action.set_enabled (process.uid == Posix.getuid ());
+    }
+
+    // There is no one process to show or to act on
+    private void on_group_selected () {
+        process_info_view.visible = false;
+        end_action.set_enabled (false);
+        kill_action.set_enabled (false);
     }
 
     public void update () {

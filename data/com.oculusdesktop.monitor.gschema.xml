@@ -75,6 +75,15 @@
       <summary>To show GPU temperature in Monitor Indicator or not</summary>
       <description>To show GPU temperature in Monitor Indicator or not</description>
     </key>
+    <key type="s" name="temperature-unit">
+      <choices>
+        <choice value='celsius'/>
+        <choice value='fahrenheit'/>
+      </choices>
+      <default>'celsius'</default>
+      <summary>Temperature unit</summary>
+      <description>The unit temperatures are shown in: celsius or fahrenheit.</description>
+    </key>
     <key type='b' name="smooth-lines-state">
       <default>true</default>
       <summary>To enable smooth lines in charts</summary>

@@ -18,6 +18,23 @@ namespace Monitor.Utils {
     const uint16 PCI_VENDOR_ID_INTEL = 0x8086;
 }
 
+public class Monitor.Utils.Temperature {
+    public const string KEY = "temperature-unit";
+
+    public static bool is_fahrenheit (Settings settings) {
+        return settings.get_string (KEY) == "fahrenheit";
+    }
+
+    /* Temperatures are kept in degrees Celsius everywhere; this converts only for display. */
+    public static double convert (Settings settings, double celsius) {
+        return is_fahrenheit (settings) ? celsius * 9.0 / 5.0 + 32.0 : celsius;
+    }
+
+    public static string format (Settings settings, double celsius, int decimals = 0) {
+        return "%.*f%s".printf (decimals, convert (settings, celsius), is_fahrenheit (settings) ? "\u00b0F" : "\u00b0C");
+    }
+}
+
 public class Monitor.Utils.Strings {
     // straight from elementary about-plug
 

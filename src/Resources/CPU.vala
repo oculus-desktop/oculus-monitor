@@ -214,11 +214,11 @@ public class Monitor.CPU : Object {
         address_sizes = values["address sizes"];
 
         // long.parse supports 0x format hex strings
-        implementer = (int)long.parse (values["CPU implementer"]);
-        architecture = (int)long.parse (values["CPU architecture"]);
-        variant = (int)long.parse (values["CPU variant"]);
-        part = (int)long.parse (values["CPU part"]);
-        revision = (int)long.parse (values["CPU revision"]);
+        implementer = (int)long.parse (values["CPU implementer"] ?? "0");
+        architecture = (int)long.parse (values["CPU architecture"] ?? "0");
+        variant = (int)long.parse (values["CPU variant"] ?? "0");
+        part = (int)long.parse (values["CPU part"] ?? "0");
+        revision = (int)long.parse (values["CPU revision"] ?? "0");
 
         //  values.foreach ((key, value) => {
         //  debug("%s: %s\n", key, value);

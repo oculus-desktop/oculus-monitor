@@ -82,7 +82,7 @@ public class Monitor.SystemCPUView : Monitor.WidgetResource {
         cpu_frequency_chart.update (0, cpu.frequency / Utils.MHZ_IN_GHZ);
 
         cpu_temperature_chart.update (0, cpu.temperature_mean);
-        cpu_temperature_label.text = ("%.2f %s").printf (cpu.temperature_mean, _("℃"));
+        cpu_temperature_label.text = Utils.Temperature.format (MonitorApp.settings, cpu.temperature_mean, 2);
 
         double cpu_prev_util = 0;
 
