@@ -129,6 +129,7 @@ namespace Monitor {
             settings.bind ("is-maximized", window, "maximized", SettingsBindFlags.SET);
         }
 
+#if !TESTS
         public static int main (string[] args) {
             Intl.setlocale ();
             print ("\n");
@@ -165,6 +166,7 @@ namespace Monitor {
 
             return app.run (args);
         }
+#endif
 
     }
 }

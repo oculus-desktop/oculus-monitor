@@ -98,11 +98,14 @@ source_app_files = [
 
 ]
 
+# Also built into the tests
+app_sources = files(source_app_files)
+
 executable(
     meson.project_name(),
     icons_gresource,
     css_gresource,
-    source_app_files,
+    app_sources,
     project_config,
     dependencies: app_dependencies,
     install: true

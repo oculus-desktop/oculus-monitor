@@ -1,0 +1,2 @@
+# As the RPM builds it, so the panel indicator is compiled and tested too
+-Dindicator-wingpanel=enabled
