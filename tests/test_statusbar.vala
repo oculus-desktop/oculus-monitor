@@ -22,6 +22,6 @@ private void test_statusbar () {
 
         bool update_result = statusbar.update (sysres);
 
-        assert (update_result == true);
+        assert_true (update_result);
     });
 }
