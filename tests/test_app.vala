@@ -166,7 +166,27 @@ int main (string[] args) {
     Test.init (ref args);
     // Criticals are not fatal here: the whole application runs where there is no journal, disk service or GPU
     Log.set_always_fatal (LogLevelFlags.LEVEL_ERROR);
+    if (Environment.find_program_in_path ("dbus-daemon") == null) {
+        return 77;
+    }
+
+    // A session bus of the test's own, for the application to register on. Starting one forgets the display.
+    var display = Environment.get_variable ("DISPLAY");
+    var wayland = Environment.get_variable ("WAYLAND_DISPLAY");
+    var runtime = Environment.get_variable ("XDG_RUNTIME_DIR");
+    var bus = new TestDBus (TestDBusFlags.NONE);
+    bus.up ();
+    if (display != null) {
+        Environment.set_variable ("DISPLAY", display, true);
+    }
+    if (wayland != null) {
+        Environment.set_variable ("WAYLAND_DISPLAY", wayland, true);
+    }
+    if (runtime != null) {
+        Environment.set_variable ("XDG_RUNTIME_DIR", runtime, true);
+    }
     if (!Gtk.init_check ()) {
+        bus.stop ();
         return 77;
     }
 
@@ -180,5 +200,8 @@ int main (string[] args) {
     Test.add_func ("/texts", test_texts);
     Test.add_func ("/groups", test_groups);
     Test.add_func ("/window", test_window);
-    return Test.run ();
+    var status = Test.run ();
+    // Not down(): that waits for the session connection, which the application keeps
+    bus.stop ();
+    return status;
 }
