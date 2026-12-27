@@ -70,8 +70,10 @@ public class Monitor.ProcessView : Granite.Bin {
     }
 
     private void action_end () {
+        // The one the dialog names: the selection moves on if it exits while the dialog is open
+        var process = process_info_view.process;
         var confirmation_dialog = new Granite.MessageDialog (
-            _("Ask “%s” to shut down?").printf (process_info_view.process.application_name),
+            _("Ask “%s” to shut down?").printf (process.application_name),
             _("The process will be asked to initiate shutdown tasks and close. In some cases the process may not quit."),
             new ThemedIcon ("system-shutdown"),
             Gtk.ButtonsType.CANCEL
@@ -87,7 +89,9 @@ public class Monitor.ProcessView : Granite.Bin {
         confirmation_dialog.response.connect ((response) => {
             if (response == Gtk.ResponseType.ACCEPT) {
                 // TODO: maybe add a toast that process killed
-                process_info_view.process.end ();
+                if (is_running (process)) {
+                    process.end ();
+                }
             }
 
             confirmation_dialog.close ();
@@ -97,8 +101,10 @@ public class Monitor.ProcessView : Granite.Bin {
     }
 
     private void action_kill () {
+        // The one the dialog names: the selection moves on if it exits while the dialog is open
+        var process = process_info_view.process;
         var confirmation_dialog = new Granite.MessageDialog (
-            _("Force “%s” to quit without initiating shutdown tasks?").printf (process_info_view.process.application_name),
+            _("Force “%s” to quit without initiating shutdown tasks?").printf (process.application_name),
             _("This may lead to data loss. Only Force Quit if Shut Down has failed."),
             new ThemedIcon ("computer-fail"),
             Gtk.ButtonsType.CANCEL
@@ -114,13 +120,20 @@ public class Monitor.ProcessView : Granite.Bin {
         confirmation_dialog.response.connect ((response) => {
             if (response == Gtk.ResponseType.ACCEPT) {
                 // @TODO: maybe add a toast that process killed
-                process_info_view.process.kill ();
+                if (is_running (process)) {
+                    process.kill ();
+                }
             }
 
             confirmation_dialog.close ();
         });
 
         confirmation_dialog.present ();
+    }
+
+    // Once it has left the list its PID may belong to another process
+    private bool is_running (Process process) {
+        return treeview_model.process_manager.get_process_list ()[process.stat.pid] == process;
     }
 
     public void on_process_selected (Process process) {

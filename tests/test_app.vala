@@ -140,14 +140,7 @@ void test_window () {
     // Shut Down asks first, and only then ends the process
     view.treeview_model.selection_model.selected = position_of (view, pid);
     view.activate_action ("process.end", null);
-    Granite.MessageDialog? dialog = null;
-    var toplevels = Gtk.Window.get_toplevels ();
-    for (uint i = 0; i < toplevels.get_n_items (); i++) {
-        var candidate = toplevels.get_item (i) as Granite.MessageDialog;
-        if (candidate != null) {
-            dialog = candidate;
-        }
-    }
+    var dialog = open_dialog ();
     assert_true ("sleep" in dialog.primary_text);
     assert_nonnull (view.treeview_model.process_manager.get_process (pid));
     dialog.response (Gtk.ResponseType.ACCEPT);
@@ -159,6 +152,83 @@ void test_window () {
 
     // And it leaves the list
     spin_until (() => row_of (view, pid) == null);
+    window.destroy ();
+}
+
+Granite.MessageDialog open_dialog () {
+    Granite.MessageDialog? dialog = null;
+    var toplevels = Gtk.Window.get_toplevels ();
+    for (uint i = 0; i < toplevels.get_n_items (); i++) {
+        var candidate = toplevels.get_item (i) as Granite.MessageDialog;
+        if (candidate != null && candidate.visible) {
+            dialog = candidate;
+        }
+    }
+    assert_nonnull (dialog);
+    return dialog;
+}
+
+// A sleep of the test's own, and whether it has exited
+class Sleeper {
+    public Subprocess process;
+    public int pid;
+    public bool exited = false;
+
+    public Sleeper () {
+        try {
+            process = new Subprocess (SubprocessFlags.NONE, "sleep", "31417");
+        } catch (Error e) {
+            error (e.message);
+        }
+        pid = int.parse (process.get_identifier ());
+        process.wait_async.begin (null, () => exited = true);
+    }
+}
+
+void spin_for (TimeSpan span) {
+    var deadline = get_monotonic_time () + span;
+    spin_until (() => get_monotonic_time () >= deadline);
+}
+
+// The dialog acts on the process it names, whatever is selected by the time it is answered
+void test_dialog_target () {
+    var named = new Sleeper ();
+    var other = new Sleeper ();
+
+    var window = new MainWindow (app);
+    window.present ();
+    var view = window.process_view;
+    // Nothing but these two is listed, so nothing else can be selected and signalled
+    view.treeview_model.filtered.needle = "sleep 31417";
+    spin_until (() => row_of (view, named.pid) != null && row_of (view, other.pid) != null);
+
+    view.treeview_model.selection_model.selected = position_of (view, named.pid);
+    view.activate_action ("process.kill", null);
+    var dialog = open_dialog ();
+    view.treeview_model.selection_model.selected = position_of (view, other.pid);
+    dialog.response (Gtk.ResponseType.ACCEPT);
+
+    spin_until (() => named.exited || other.exited);
+    spin_for (TimeSpan.SECOND / 2);
+    assert_false (other.exited);
+    assert_true (named.exited);
+    assert_cmpint (named.process.get_term_sig (), CompareOperator.EQ, Posix.Signal.KILL);
+
+    // The named process exits while the dialog is open: accepting then does nothing
+    named = new Sleeper ();
+    spin_until (() => row_of (view, named.pid) != null);
+    view.treeview_model.selection_model.selected = position_of (view, named.pid);
+    view.activate_action ("process.end", null);
+    dialog = open_dialog ();
+    named.process.force_exit ();
+    spin_until (() => named.exited && row_of (view, named.pid) == null);
+    view.treeview_model.selection_model.selected = position_of (view, other.pid);
+    dialog.response (Gtk.ResponseType.ACCEPT);
+    spin_for (TimeSpan.SECOND / 2);
+    assert_false (other.exited);
+
+    other.process.force_exit ();
+    spin_until (() => other.exited);
     window.destroy ();
 }
 
@@ -200,6 +270,7 @@ int main (string[] args) {
     Test.add_func ("/texts", test_texts);
     Test.add_func ("/groups", test_groups);
     Test.add_func ("/window", test_window);
+    Test.add_func ("/dialog-target", test_dialog_target);
     var status = Test.run ();
     // Not down(): that waits for the session connection, which the application keeps
     bus.stop ();
