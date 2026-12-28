@@ -15,14 +15,6 @@
   <branding>
     <color type="primary">#d7f4d7</color>
   </branding>
-  <screenshots>
-    <screenshot type="default">
-      <image>https://github.com/elementary/monitor/raw/0.17.2/data/screenshots/monitor-processes.png</image>
-    </screenshot>
-    <screenshot>
-      <image>https://github.com/elementary/monitor/raw/0.17.2/data/screenshots/monitor-system.png</image>
-    </screenshot>
-  </screenshots>
   <developer id="com.oculusdesktop">
     <name>Oculus Desktop Project</name>
   </developer>

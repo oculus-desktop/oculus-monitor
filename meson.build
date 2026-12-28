@@ -38,11 +38,8 @@ app_dependencies = [
     dependency('json-glib-1.0'),
     dependency('flatpak'),
 
-    dependency(
-        'livechart-2',
-        version: '>= 1.10.0',
-        fallback: ['live-chart', 'livechart_dep'],
-    ),
+    # kept in subprojects/live-chart and linked statically
+    subproject('live-chart').get_variable('livechart_static_dep'),
 
     meson.get_compiler('c').find_library('m', required: false),
     meson.get_compiler('vala').find_library('posix'),
