@@ -13,16 +13,16 @@ public class Monitor.IndicatorWidgetPercentage : Monitor.IndicatorWidget {
 
         label.label = "%u%%".printf (percentage);
 
-        if (percentage > 90) {
-            label.css_classes = {Granite.CssClass.ERROR};
-            return;
-        }
+        // Adding or removing a class the label already has, or lacks, changes nothing and restyles nothing
+        set_level (Granite.CssClass.ERROR, percentage > 90);
+        set_level (Granite.CssClass.WARNING, percentage > 80 && percentage <= 90);
+    }
 
-        if (percentage > 80) {
-            label.css_classes = {Granite.CssClass.WARNING};
-            return;
+    private void set_level (string css_class, bool on) {
+        if (on) {
+            label.add_css_class (css_class);
+        } else {
+            label.remove_css_class (css_class);
         }
-
-        label.css_classes = {""};
     }
 }

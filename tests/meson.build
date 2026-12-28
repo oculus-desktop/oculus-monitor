@@ -39,3 +39,24 @@ test(
     timeout: 120,
     suite: 'monitor-gui-headless'
 )
+
+if get_option('indicator-wingpanel').enabled()
+    # The panel indicator, against a fake Monitor on a session bus of the test's own
+    test(
+        'monitor-indicator-test',
+        executable(
+            'monitor-indicator-test',
+            'test_indicator.vala', 'Stall.vala', source_indicator_files,
+            dependencies: indicator_dependencies,
+            build_by_default: false
+        ),
+        depends: test_schemas,
+        env: [
+            'GSETTINGS_SCHEMA_DIR=' + meson.current_build_dir(),
+            'GSETTINGS_BACKEND=memory',
+            'DBUS_SYSTEM_BUS_ADDRESS=unix:path=/nonexistent',
+            'LANGUAGE=C'
+        ],
+        suite: 'monitor-gui-headless'
+    )
+endif

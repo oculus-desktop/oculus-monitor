@@ -34,25 +34,40 @@ public class Monitor.Indicator : Wingpanel.Indicator {
             this.visible = settings.get_boolean ("indicator-state");
         });
 
-        dbusclient.interface.indicator_state.connect ((state) => this.visible = state);
-
-        popover_widget.quit_monitor.connect (() => {
-            try {
-                dbusclient.interface.quit_monitor ();
-                this.visible = false;
-            } catch (Error e) {
-                warning (e.message);
-            }
+        dbusclient.ready.connect (() => {
+            dbusclient.interface.indicator_state.connect ((state) => this.visible = state);
         });
 
+        popover_widget.quit_monitor.connect (() => quit_monitor.begin ());
         popover_widget.show_monitor.connect (() => {
-            try {
-                close ();
-                dbusclient.interface.show_monitor ();
-            } catch (Error e) {
-                warning (e.message);
-            }
+            close ();
+            show_monitor.begin ();
         });
+    }
+
+    private async void quit_monitor () {
+        if (dbusclient.interface == null) {
+            return;
+        }
+
+        try {
+            yield dbusclient.interface.quit_monitor ();
+            this.visible = false;
+        } catch (Error e) {
+            warning (e.message);
+        }
+    }
+
+    private async void show_monitor () {
+        if (dbusclient.interface == null) {
+            return;
+        }
+
+        try {
+            yield dbusclient.interface.show_monitor ();
+        } catch (Error e) {
+            warning (e.message);
+        }
     }
 
     public Indicator () {

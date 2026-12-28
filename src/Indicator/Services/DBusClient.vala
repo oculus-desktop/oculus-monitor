@@ -5,8 +5,8 @@
 
 [DBus (name = "com.oculusdesktop.monitor")]
 public interface Monitor.DBusClientInterface : Object {
-    public abstract void quit_monitor () throws Error;
-    public abstract void show_monitor () throws Error;
+    public abstract async void quit_monitor () throws Error;
+    public abstract async void show_monitor () throws Error;
     public signal void update (ResourcesSerialized data);
     public signal void indicator_state (bool state);
     public signal void indicator_cpu_state (bool state);
@@ -31,24 +31,33 @@ public class Monitor.DBusClient : Object {
 
     public signal void monitor_vanished ();
     public signal void monitor_appeared ();
+    // `interface` is there to be connected to; comes before the first monitor_appeared
+    public signal void ready ();
 
     construct {
+        follow.begin ();
+    }
+
+    private async void follow () {
         try {
-            interface = Bus.get_proxy_sync (
+            interface = yield Bus.get_proxy<DBusClientInterface> (
                 BusType.SESSION,
                 "com.oculusdesktop.monitor",
                 "/com/oculusdesktop/monitor"
                 );
-
-            Bus.watch_name (
-                BusType.SESSION,
-                "com.oculusdesktop.monitor",
-                BusNameWatcherFlags.NONE,
-                () => monitor_appeared (),
-                () => monitor_vanished ()
-                );
         } catch (IOError e) {
-            error ("Monitor Indicator DBus: %s\n", e.message);
+            warning ("Monitor Indicator DBus: %s", e.message);
+            return;
         }
+
+        ready ();
+
+        Bus.watch_name (
+            BusType.SESSION,
+            "com.oculusdesktop.monitor",
+            BusNameWatcherFlags.NONE,
+            () => monitor_appeared (),
+            () => monitor_vanished ()
+            );
     }
 }

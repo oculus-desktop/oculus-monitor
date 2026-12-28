@@ -1,4 +1,5 @@
-source_indicator_files = [
+# Also built into the tests
+source_indicator_files = files(
     'Indicator.vala',
     'Services/DBusClient.vala',
     'Widgets/DisplayWidget.vala',
@@ -12,7 +13,7 @@ source_indicator_files = [
 
     meson.project_source_root() / 'src' / 'Resources/ResourcesSerialized.vala',
     meson.project_source_root() / 'src' / 'Utils.vala',
-]
+)
 
 wingpanel_dep = dependency('wingpanel-9')
 
