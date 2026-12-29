@@ -23,7 +23,7 @@ add_project_arguments(vala_flags, language: 'vala')
 # elementary_stylesheet = subproject('stylesheet')
 
 app_dependencies = [
-    dependency('granite-7', version: '>=7.7.0'),
+    dependency('granite-9', version: '>=9.0.0'),
     dependency('glib-2.0'),
     dependency('gtk4', version: '>=4.20'),
     dependency('gee-0.8'),

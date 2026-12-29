@@ -57,7 +57,7 @@ public class Monitor.MainWindow : Gtk.ApplicationWindow {
                 "F10"
             )
         };
-        preferences_button.add_css_class (Granite.STYLE_CLASS_LARGE_ICONS);
+        preferences_button.add_css_class ("large-icons");
 
         var search_entry = new Gtk.SearchEntry () {
             placeholder_text = _("Search process name or PID"),

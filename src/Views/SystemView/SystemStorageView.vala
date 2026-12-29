@@ -123,7 +123,7 @@ public class Monitor.SystemStorageView : Gtk.Box {
                 min_value = 0.0,
                 margin_bottom = 6
             };
-            usagebar.add_css_class (Granite.STYLE_CLASS_FLAT);
+            usagebar.add_css_class ("flat");
             usagebar.set_value (100.0 * used / drive.size);
 
             var drive_box = new Gtk.Box (VERTICAL, 0) {
