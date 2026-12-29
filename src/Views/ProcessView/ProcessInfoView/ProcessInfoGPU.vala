@@ -15,7 +15,7 @@ public class Monitor.ProcessInfoGPU : Gtk.Box {
         var title = new Gtk.Label (_("Graphics")) {
             halign = Gtk.Align.START
         };
-        title.add_css_class (Granite.STYLE_CLASS_H4_LABEL);
+        title.add_css_class ("title-4");
 
         rows = new Gtk.Box (Gtk.Orientation.VERTICAL, 6);
 

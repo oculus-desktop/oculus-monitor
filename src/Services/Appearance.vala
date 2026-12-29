@@ -12,16 +12,16 @@ public class Monitor.Appearance : Object {
 
         Gtk.StyleContext.add_provider_for_display (Gdk.Display.get_default (), provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION);
 
-        var granite_settings = Granite.Settings.get_default ();
-        update_style_provider (granite_settings.prefers_color_scheme);
+        var settings = Gtk.Settings.get_default ();
+        update_style_provider (settings.gtk_interface_color_scheme);
 
-        // We listen to changes in Granite.Settings and update our app if the user changes their preference
-        granite_settings.notify["prefers-color-scheme"].connect (() => {
-            update_style_provider (granite_settings.prefers_color_scheme);
+        // The app's own styles follow the system between light and dark, as Granite's do
+        settings.notify["gtk-interface-color-scheme"].connect (() => {
+            update_style_provider (settings.gtk_interface_color_scheme);
         });
     }
 
-    private static void update_style_provider (Granite.Settings.ColorScheme color_scheme) {
+    private static void update_style_provider (Gtk.InterfaceColorScheme color_scheme) {
         if (color_scheme == DARK) {
             provider.prefers_color_scheme = DARK;
         } else {
