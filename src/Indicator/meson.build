@@ -15,12 +15,12 @@ source_indicator_files = files(
     meson.project_source_root() / 'src' / 'Utils.vala',
 )
 
-wingpanel_dep = dependency('wingpanel-9')
+wingpanel_dep = dependency('orbylispanel')
 
 indicator_dependencies = [
     wingpanel_dep,
     dependency('gtk4', version: '>= 4.12'),
-    dependency('granite-7', version: '>=7.7.0'),
+    dependency('granite-9', version: '>=9.0.0'),
 ]
 
 shared_module(

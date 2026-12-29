@@ -25,7 +25,7 @@ BuildRequires:  pkgconfig(glib-2.0)
 BuildRequires:  pkgconfig(gobject-2.0)
 # the window is built on Granite 9, the panel indicator still on 7 like the panel itself
 BuildRequires:  pkgconfig(granite-9)
-BuildRequires:  pkgconfig(granite-7)
+BuildRequires:  pkgconfig(granite-9)
 BuildRequires:  pkgconfig(gtk4)
 BuildRequires:  pkgconfig(gtk4-x11)
 BuildRequires:  pkgconfig(json-glib-1.0)
@@ -33,7 +33,7 @@ BuildRequires:  pkgconfig(libadwaita-1)
 BuildRequires:  pkgconfig(libgtop-2.0)
 BuildRequires:  pkgconfig(libsystemd)
 BuildRequires:  pkgconfig(udisks2)
-BuildRequires:  pkgconfig(wingpanel-9)
+BuildRequires:  pkgconfig(orbylispanel)
 BuildRequires:  pkgconfig(gmodule-2.0)
 BuildRequires:  pciutils-devel
 BuildRequires:  libXext-devel
@@ -70,7 +70,7 @@ xvfb-run -a -s '-screen 0 1280x800x24' dbus-run-session -- meson test -C %{_vpat
 %files -f com.oculusdesktop.monitor.lang
 %license LICENSE
 %{_bindir}/com.oculusdesktop.monitor
-%{_libdir}/wingpanel-9/
+%{_libdir}/orbylispanel/
 %{_datadir}/applications/com.oculusdesktop.monitor.desktop
 %{_datadir}/com.oculusdesktop.monitor/
 %{_datadir}/glib-2.0/schemas/com.oculusdesktop.monitor.gschema.xml

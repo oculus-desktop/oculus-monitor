@@ -31,11 +31,11 @@ libsystemd-dev
 libxnvctrl-dev
 liblivechart-2-dev
 libpci-dev
-libwingpanel-9-dev
+liborbylispanel-dev
 meson
 ```
 
-If you plan to install WITHOUT the Wingpanel extension, you can remove `libwingpanel-9-dev`
+If you plan to install WITHOUT the Wingpanel extension, you can remove `liborbylispanel-dev`
 
 ### Clone, Build & Install
 
